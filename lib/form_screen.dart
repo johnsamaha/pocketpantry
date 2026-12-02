@@ -147,94 +147,98 @@ class _ItemFormPageState extends State<ItemFormPage> {
       appBar: AppBar(title: Text(isEditing ? 'Edit item' : 'Add item')),
       body: Form(
         key: _formKey,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-          children: [
-            TextFormField(
-              controller: _nameController,
-              maxLength: 40,
-              decoration: const InputDecoration(
-                labelText: 'Name *',
-                border: OutlineInputBorder(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                maxLength: 40,
+                decoration: const InputDecoration(
+                  labelText: 'Name *',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Enter a name.';
+                  }
+                  if (value.trim().length > 40) {
+                    return 'Name must be at most 40 characters.';
+                  }
+                  return null;
+                },
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Enter a name.';
-                }
-                if (value.trim().length > 40) {
-                  return 'Name must be at most 40 characters.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 12),
-            const Text('Expiry date *'),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.calendar_month),
-              label: Text(_expiryDate == null
-                  ? 'Choose expiry date'
-                  : formatDate(_expiryDate!)),
-            ),
-            if (_dateError != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  _dateError!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+              const SizedBox(height: 12),
+              const Text('Expiry date *'),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.calendar_month),
+                label: Text(_expiryDate == null
+                    ? 'Choose expiry date'
+                    : formatDate(_expiryDate!)),
+              ),
+              if (_dateError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    _dateError!,
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _storage,
+                decoration: const InputDecoration(
+                  labelText: 'Storage location *',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'Fridge', child: Text('Fridge')),
+                  DropdownMenuItem(value: 'Freezer', child: Text('Freezer')),
+                  DropdownMenuItem(value: 'Pantry', child: Text('Pantry')),
+                ],
+                onChanged: (value) => setState(() => _storage = value),
+                validator: (value) =>
+                    value == null ? 'Choose a storage location.' : null,
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _barcodeController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Barcode (optional)',
+                  border: OutlineInputBorder(),
                 ),
               ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _storage,
-              decoration: const InputDecoration(
-                labelText: 'Storage location *',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: _lookupLoading ? null : _lookUpBarcode,
+                  child: _lookupLoading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Look up'),
+                ),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Fridge', child: Text('Fridge')),
-                DropdownMenuItem(value: 'Freezer', child: Text('Freezer')),
-                DropdownMenuItem(value: 'Pantry', child: Text('Pantry')),
-              ],
-              onChanged: (value) => setState(() => _storage = value),
-              validator: (value) =>
-                  value == null ? 'Choose a storage location.' : null,
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _barcodeController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Barcode (optional)',
-                border: OutlineInputBorder(),
+              if (_barcodeMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(_barcodeMessage!),
+                ),
+              const SizedBox(height: 28),
+              ElevatedButton(
+                onPressed: _save,
+                child: Text(isEditing ? 'Save changes' : 'Save item'),
               ),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ElevatedButton(
-                onPressed: _lookupLoading ? null : _lookUpBarcode,
-                child: _lookupLoading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Look up'),
-              ),
-            ),
-            if (_barcodeMessage != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(_barcodeMessage!),
-              ),
-            const SizedBox(height: 28),
-            ElevatedButton(
-              onPressed: _save,
-              child: Text(isEditing ? 'Save changes' : 'Save item'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
