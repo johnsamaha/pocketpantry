@@ -42,7 +42,8 @@ class PantryItem {
 
 // Compare calendar dates, not hours or minutes. UTC midnight removes DST issues.
 int daysLeft(DateTime expiryDate, DateTime today) {
-  final expiry = DateTime.utc(expiryDate.year, expiryDate.month, expiryDate.day);
+  final expiry =
+      DateTime.utc(expiryDate.year, expiryDate.month, expiryDate.day);
   final current = DateTime.utc(today.year, today.month, today.day);
   return expiry.difference(current).inDays;
 }
