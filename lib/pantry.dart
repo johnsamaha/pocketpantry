@@ -78,7 +78,7 @@ String daysText(int remainingDays) {
 List<PantryItem> sortedItems(List<PantryItem> items) {
   final copy = List<PantryItem>.from(items);
   copy.sort((a, b) {
-    final byExpiry = a.expiryDate.compareTo(b.expiryDate);
+    final byExpiry = daysLeft(a.expiryDate, b.expiryDate);
     if (byExpiry != 0) return byExpiry;
     return a.name.toLowerCase().compareTo(b.name.toLowerCase());
   });
