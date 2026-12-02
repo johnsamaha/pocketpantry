@@ -1,7 +1,0 @@
-Before submitting, take screenshots of:
-- list.png (include sorted entries and all three statuses)
-- add.png (add form)
-- edit.png (edit form)
-- details.png (details screen)
-You can also include validation.png and barcode.png.
-Replace this placeholder with actual images. Do not claim they exist until you capture them.
